@@ -1,0 +1,132 @@
+# app.py — Portfólio PRO (Flask + GitHub API + Foto + CV)
+
+from flask import Flask, render_template_string
+import requests
+
+app = Flask(__name__)
+
+GITHUB_USER = "seuusuario"  # <-- coloque seu usuário aqui
+
+HTML = """
+<!DOCTYPE html>
+<html lang=\"pt-BR\">
+<head>
+  <meta charset=\"UTF-8\">
+  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+  <title>Portfólio | Francilene Souza</title>
+
+  <script src=\"https://cdn.tailwindcss.com\"></script>
+  <link href=\"https://unpkg.com/aos@2.3.1/dist/aos.css\" rel=\"stylesheet\">
+  <script src=\"https://unpkg.com/aos@2.3.1/dist/aos.js\"></script>
+
+  <style>
+    body { scroll-behavior: smooth; }
+    .glass { backdrop-filter: blur(10px); background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+
+<body class=\"bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white\">
+
+<!-- HERO COM FOTO -->
+<section class=\"min-h-screen flex flex-col justify-center items-center text-center\">
+  <img src=\"https://via.placeholder.com/150\" class=\"w-40 h-40 rounded-full mb-4 border-4 border-blue-500\" data-aos=\"zoom-in\"> <!-- TROCAR PELA SUA FOTO -->
+
+  <h1 class=\"text-5xl font-bold mb-4\" data-aos=\"fade-up\">Francilene Souza</h1>
+  <p class=\"text-xl text-gray-300\" data-aos=\"fade-up\">Segurança | DevOps | Cloud | IA</p>
+
+  <div class=\"mt-6 flex gap-4\">
+    <a href=\"#projetos\" class=\"px-6 py-3 bg-blue-600 rounded-2xl hover:bg-blue-500\">Projetos</a>
+
+    <!-- BOTÃO CV -->
+    <a href=\"/static/cv.pdf\" download class=\"px-6 py-3 bg-green-600 rounded-2xl hover:bg-green-500\">
+      Baixar CV
+    </a>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class=\"max-w-5xl mx-auto p-6\">
+  <h2 class=\"text-3xl mb-4\">Sobre</h2>
+  <p class=\"text-gray-300\">
+    Foco em segurança da informação, cloud e DevOps. Experiência com vulnerabilidades, automação e arquitetura.
+  </p>
+</section>
+
+<!-- SKILLS -->
+<section class=\"max-w-5xl mx-auto p-6\">
+  <h2 class=\"text-3xl mb-6\">Skills</h2>
+  <div class=\"grid grid-cols-2 md:grid-cols-3 gap-4\">
+    {% for skill in skills %}
+      <div class=\"glass p-4 rounded-2xl text-center\">{{ skill }}</div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- PROJETOS GITHUB -->
+<section id=\"projetos\" class=\"max-w-5xl mx-auto p-6\">
+  <h2 class=\"text-3xl mb-6\">GitHub</h2>
+
+  {% for repo in repos %}
+    <div class=\"glass p-6 rounded-2xl mb-4\">
+      <h3 class=\"text-xl font-bold\">{{ repo.name }}</h3>
+      <p class=\"text-gray-300\">{{ repo.description or 'Sem descrição' }}</p>
+      <a href=\"{{ repo.html_url }}\" target=\"_blank\" class=\"text-blue-400\">Ver no GitHub</a>
+    </div>
+  {% endfor %}
+
+</section>
+
+<script>
+  AOS.init();
+</script>
+
+</body>
+</html>
+"""
+
+@app.route('/')
+def home():
+    skills = ["Docker", "AWS", "Linux", "Segurança", "FastAPI", "PostgreSQL", "DevOps"]
+
+    # GitHub API
+    try:
+        response = requests.get(f"https://api.github.com/users/{GITHUB_USER}/repos")
+        repos = response.json()[:5]
+    except:
+        repos = []
+
+    return render_template_string(HTML, skills=skills, repos=repos)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+
+
+# =========================
+# COMO USAR
+# =========================
+# 1. pip install flask requests
+# 2. criar pasta /static e colocar seu cv.pdf
+# 3. trocar a imagem pela sua foto
+# 4. colocar seu usuário do GitHub
+# 5. python app.py
+
+# =========================
+# DEPLOY (RENDER)
+# =========================
+# 1. subir no GitHub
+# 2. acessar render.com
+# 3. New Web Service
+# 4. Build: pip install -r requirements.txt
+# 5. Start: python app.py
+
+# requirements.txt:
+# flask
+# requests
+
+# =========================
+# RESULTADO
+# =========================
+# - Foto profissional
+# - Botão de CV
+# - Projetos reais do GitHub
+# - Pronto pra link público (portfólio de verdade)
